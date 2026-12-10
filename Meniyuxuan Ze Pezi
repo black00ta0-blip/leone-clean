@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>メニュー選択ページ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+:root{
+--bg:#eef7f7;
+--surface:#ffffff;
+--surface-soft:#e3f2f1;
+--ink:#173a3d;
+--ink-soft:#527a7d;
+--line:#cfe4e3;
+--teal:#0b8a84;
+--teal-deep:#066e69;
+--teal-tint:#e0f3f1;
+--gold:#e8a33d;
+--danger:#c2452d;
+--bar-bg:rgba(255,255,255,0.94);
+--shadow:0 10px 28px rgba(9,84,80,0.14);
+--radius:18px;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0d1d1f;
+--surface:#173033;
+--surface-soft:#1d3a3d;
+--ink:#e8f4f3;
+--ink-soft:#9dbfbd;
+--line:#2c4a4d;
+--teal:#2bb3aa;
+--teal-deep:#57c7bf;
+--teal-tint:#14383a;
+--gold:#f0b45a;
+--danger:#ef8266;
+--bar-bg:rgba(19,38,40,0.94);
+--shadow:0 10px 28px rgba(0,0,0,0.45);
+}
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+margin:0;
+background:var(--bg);
+color:var(--ink);
+font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+font-weight:500;
+line-height:1.6;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 132px;}
+.phead{display:flex;gap:12px;align-items:center;margin:4px 2px 18px;}
+.mark{
+flex:0 0 auto;width:52px;height:52px;border-radius:16px;
+background:var(--teal);color:#fff;display:grid;place-items:center;
+font-size:28px;box-shadow:var(--shadow);
+}
+.htitle{font-size:21px;font-weight:900;margin:0;letter-spacing:0.02em;}
+.hsub{margin:2px 0 0;font-size:13px;color:var(--ink-soft);}
+.card{
+background:var(--surface);border:1px solid var(--line);
+border-radius:var(--radius);padding:18px 16px 16px;margin-bottom:16px;
+}
+.sechead{display:flex;align-items:baseline;gap:8px;margin-bottom:4px;}
+.sectitle{font-size:17px;font-weight:900;margin:0;}
+.sectag{
+font-size:11px;font-weight:700;color:var(--teal-deep);
+background:var(--teal-tint);border-radius:999px;padding:2px 9px;
+}
+.secnote{font-size:12.5px;color:var(--ink-soft);margin:0 0 12px;}
+.opt{
+display:flex;align-items:center;gap:12px;
+border:1.5px solid var(--line);border-radius:14px;
+padding:10px 12px;margin-bottom:10px;cursor:pointer;
+background:var(--surface);min-height:56px;
+transition:border-color 0.15s ease,background 0.15s ease;
+}
+.opt-last{margin-bottom:0;}
+.opt-on{border-color:var(--teal);background:var(--teal-tint);}
+.opt-dim{opacity:0.45;}
+.ctl{
+appearance:none;-webkit-appearance:none;
+flex:0 0 auto;width:28px;height:28px;margin:0;
+border:2px solid var(--ink-soft);border-radius:9px;
+background:var(--surface);cursor:pointer;
+display:grid;place-items:center;
+transition:background 0.15s ease,border-color 0.15s ease;
+}
+.ctl-radio{border-radius:50%;}
+.ctl-check:checked{background:var(--teal);border-color:var(--teal);}
+.ctl-check:checked::after{
+content:"✓";color:#fff;font-size:17px;font-weight:900;line-height:1;
+}
+.ctl-radio:checked{border-color:var(--teal);border-width:3px;}
+.ctl-radio:checked::after{
+content:"";width:12px;height:12px;border-radius:50%;background:var(--teal);
+}
+.ctl:disabled{opacity:0.5;cursor:not-allowed;}
+.ctl:focus-visible{outline:3px solid var(--gold);outline-offset:1px;}
+.otxt{flex:1 1 auto;min-width:0;}
+.oname{font-size:15.5px;font-weight:700;display:block;}
+.odesc{font-size:12px;color:var(--ink-soft);display:block;margin-top:1px;}
+.p3panel{
+border:1.5px dashed var(--teal);border-radius:14px;
+padding:12px;margin:-2px 0 12px;background:var(--surface-soft);
+}
+.p3count{font-size:13px;font-weight:700;color:var(--teal-deep);margin:0 0 10px;}
+.p3b{font-size:16px;}
+.p3opt{background:var(--surface);}
+.qty{display:none;align-items:center;gap:6px;flex:0 0 auto;}
+.qty-show{display:flex;}
+.qtybtn{
+width:40px;height:40px;border-radius:50%;
+border:1.5px solid var(--teal);background:var(--surface);
+color:var(--teal-deep);font-size:19px;font-weight:900;
+font-family:inherit;cursor:pointer;line-height:1;padding:0;
+}
+.qtybtn:active{background:var(--teal-tint);}
+.qtyn{min-width:34px;text-align:center;font-weight:900;font-size:15px;}
+.qtyunit{font-size:11px;color:var(--ink-soft);font-weight:700;}
+.otherbox{
+width:100%;min-height:84px;resize:vertical;
+border:1.5px solid var(--line);border-radius:14px;
+padding:12px;font:inherit;font-size:15px;
+background:var(--surface);color:var(--ink);
+}
+.otherbox:focus{outline:3px solid var(--gold);outline-offset:0;border-color:var(--teal);}
+.otherbox::placeholder{color:var(--ink-soft);}
+.fineprint{font-size:12px;color:var(--ink-soft);text-align:center;margin:4px 8px 0;}
+.bar{
+position:fixed;left:0;right:0;bottom:0;z-index:20;
+background:var(--bar-bg);backdrop-filter:blur(8px);
+border-top:1px solid var(--line);
+padding:10px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+.barin{max-width:560px;margin:0 auto;}
+.summary{font-size:13px;font-weight:700;margin:0 2px 8px;min-height:20px;}
+.sumhint{color:var(--danger);}
+.sumok{color:var(--teal-deep);}
+#decide{
+width:100%;min-height:56px;border:0;border-radius:16px;
+background:var(--teal);color:#fff;font:inherit;
+font-size:17px;font-weight:900;letter-spacing:0.04em;
+cursor:pointer;box-shadow:var(--shadow);
+}
+#decide:disabled{background:var(--line);color:var(--ink-soft);box-shadow:none;cursor:not-allowed;}
+#decide:not(:disabled):active{background:var(--teal-deep);}
+.result{display:none;}
+.result-show{display:block;}
+.respre{
+white-space:pre-wrap;word-break:break-word;
+background:var(--surface-soft);border:1px solid var(--line);
+border-radius:14px;padding:14px;font-size:14.5px;
+font-family:inherit;margin:0 0 12px;line-height:1.7;
+}
+.rowbtns{display:flex;gap:10px;}
+.btn{
+flex:1;min-height:50px;border-radius:14px;font:inherit;
+font-size:15px;font-weight:900;cursor:pointer;
+border:1.5px solid var(--teal);background:var(--surface);color:var(--teal-deep);
+}
+.btn-primary{background:var(--teal);color:#fff;}
+.sentnote{text-align:center;font-size:15px;font-weight:700;margin:6px 0 14px;}
+.hide{display:none;}
+@media (min-width:720px){
+.wrap{padding-top:32px;}
+.htitle{font-size:24px;}
+}
+@media (prefers-reduced-motion: reduce){
+*{transition:none!important;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="phead">
+<div class="mark" aria-hidden="true">🦁</div>
+<div>
+<h1 class="htitle">メニューを選んでください</h1>
+<p class="hsub">Leone clean ご依頼メニュー選択</p>
+</div>
+</header>
+
+<div id="formArea">
+<section class="card" aria-labelledby="h-set">
+<div class="sechead">
+<h2 class="sectitle" id="h-set">セットプラン</h2>
+<span class="sectag">1つだけ</span>
+</div>
+<p class="secnote">セットは1つだけ選べます。もう一度押すと取り消せます。個別メニューとの組み合わせもできます。</p>
+<div id="setList"></div>
+<div class="p3panel" id="pick3Panel" hidden>
+<p class="p3count" id="pick3Count"></p>
+<div id="pick3List"></div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="h-indiv">
+<div class="sechead">
+<h2 class="sectitle" id="h-indiv">個別メニュー</h2>
+<span class="sectag">いくつでもOK</span>
+</div>
+<p class="secnote">チェックを付けると台数・箇所数を ＋／− で変えられます（エアコン2台など）。</p>
+<div id="indivList"></div>
+</section>
+
+<section class="card" aria-labelledby="h-other">
+<div class="sechead">
+<h2 class="sectitle" id="h-other">その他・相談したい</h2>
+<span class="sectag">自由入力</span>
+</div>
+<p class="secnote">メニューにない場所や、気になることがあればお書きください。</p>
+<textarea class="otherbox" id="otherText" placeholder="例：ベランダの排水口まわりも気になる、エアコンは2階にもう1台ある など"></textarea>
+</section>
+
+<p class="fineprint">※金額は担当からご案内いたします</p>
+</div>
+
+<section class="card result" id="resultArea" aria-labelledby="h-result">
+<div class="sechead"><h2 class="sectitle" id="h-result">送信内容</h2></div>
+<p class="sentnote" id="sentNote">この内容で受け付けます</p>
+<pre class="respre" id="resultText"></pre>
+<div class="rowbtns">
+<button type="button" class="btn" id="backBtn">選び直す</button>
+<button type="button" class="btn btn-primary" id="copyBtn">内容をコピー</button>
+</div>
+</section>
+</div>
+
+<div class="bar" id="barArea">
+<div class="barin">
+<p class="summary" id="summary" role="status"></p>
+<button type="button" id="decide" disabled>これで決定</button>
+</div>
+</div>
+
+<script>
+/* ============================================================
+LIFF設定：LINE DevelopersでLIFFを登録したら、下の LIFF_ID に
+発行されたLIFF IDを入れる（URLの?liffId= でも指定できます）。
+IDが入っていてLINEアプリ内で開かれた場合、「これで決定」で
+選択内容がトークに自動送信されて画面が閉じます。
+============================================================ */
+var LIFF_ID = '2013105044-ZxH2j1o7';
+
+var SETS = [
+{ id: 'pick3', name: '選べる3点セット', desc: '下の6つから3つ選べます'},
+{ id: 'popular', name: '人気セット', desc: ''},
+{ id: 'mizu3', name: '水回り3点セット', desc: ''},
+{ id: 'mizu5', name: '水回り5点セット', desc: ''}
+];
+var PICK3_MENUS = ['エアコン', 'お掃除機能付きエアコン', 'お風呂', 'キッチン', 'レンジフード', 'トイレ'];
+var INDIV_MENUS = [
+'エアコン', 'お掃除機能付きエアコン', 'お風呂', 'キッチン',
+'レンジフード', 'トイレ', '洗濯機分解洗浄（縦型）', '洗濯機分解洗浄（ドラム式）',
+'風呂エプロン内部洗浄', '鏡ウロコ取り', 'ベランダ', '駐車場高圧洗浄'
+];
+
+var state = {
+setId: null,
+pick3: {},
+indiv: {},
+other: ''
+};
+
+function $(id) { return document.getElementById(id);}
+
+function renderSets() {
+var html = '';
+SETS.forEach(function (s, i) {
+var on = state.setId === s.id;
+var cls = 'opt' + (on? ' opt-on': '') + (i === SETS.length - 1? ' opt-last': '');
+html += '<label class="' + cls + '" data-set="' + s.id + '">'
++ '<input class="ctl ctl-radio" type="radio" name="setplan"' + (on? ' checked': '') + '>'
++ '<span class="otxt"><span class="oname">' + s.name + '</span>'
++ (s.desc? '<span class="odesc">' + s.desc + '</span>': '')
++ '</span></label>';
+});
+$('setList').innerHTML = html;
+$('pick3Panel').hidden = state.setId!== 'pick3';
+if (state.setId === 'pick3') renderPick3();
+}
+
+function renderPick3() {
+var count = pick3Count();
+var html = '';
+PICK3_MENUS.forEach(function (m, i) {
+var on =!!state.pick3[m];
+var dis =!on && count >= 3;
+var cls = 'opt p3opt' + (on? ' opt-on': '') + (dis? ' opt-dim': '') + (i === PICK3_MENUS.length - 1? ' opt-last': '');
+html += '<label class="' + cls + '" data-pick3="' + m + '">'
++ '<input class="ctl ctl-check" type="checkbox"' + (on? ' checked': '') + (dis? ' disabled': '') + '>'
++ '<span class="otxt"><span class="oname">' + m + '</span></span></label>';
+});
+$('pick3List').innerHTML = html;
+$('pick3Count').innerHTML = count >= 3
+? '3つそろいました <b class="p3b">（3/3）</b>'
+: '6つの中から3つ選んでください <b class="p3b">（' + count + '/3 選択中・あと' + (3 - count) + 'つ）</b>';
+}
+
+function renderIndiv() {
+var html = '';
+INDIV_MENUS.forEach(function (m, i) {
+var qty = state.indiv[m] || 0;
+var on = qty > 0;
+var cls = 'opt' + (on? ' opt-on': '') + (i === INDIV_MENUS.length - 1? ' opt-last': '');
+html += '<label class="' + cls + '" data-indiv="' + m + '">'
++ '<input class="ctl ctl-check" type="checkbox"' + (on? ' checked': '') + '>'
++ '<span class="otxt"><span class="oname">' + m + '</span></span>'
++ '<span class="qty' + (on? ' qty-show': '') + '">'
++ '<button type="button" class="qtybtn" data-step="-1" data-menu="' + m + '" aria-label="' + m + 'を減らす">−</button>'
++ '<span class="qtyn">' + Math.max(qty, 1) + '<small class="qtyunit"> 台/箇所</small></span>'
++ '<button type="button" class="qtybtn" data-step="1" data-menu="' + m + '" aria-label="' + m + 'を増やす">＋</button>'
++ '</span></label>';
+});
+$('indivList').innerHTML = html;
+}
+
+function pick3Count() {
+return PICK3_MENUS.filter(function (m) { return state.pick3[m];}).length;
+}
+function indivCount() {
+return INDIV_MENUS.filter(function (m) { return (state.indiv[m] || 0) > 0;}).length;
+}
+function currentSet() {
+for (var i = 0; i < SETS.length; i++) if (SETS[i].id === state.setId) return SETS[i];
+return null;
+}
+function isValid() {
+if (state.setId === 'pick3' && pick3Count()!== 3) return false;
+if (state.setId) return true;
+if (indivCount() > 0) return true;
+if (state.other.trim()) return true;
+return false;
+}
+
+function renderSummary() {
+var parts = [];
+var set = currentSet();
+if (set) {
+parts.push(set.id === 'pick3'? '選べる3点セット（' + pick3Count() + '/3）': set.name);
+}
+if (indivCount() > 0) parts.push('個別 ' + indivCount() + '件');
+if (state.other.trim()) parts.push('その他あり');
+var el = $('summary');
+if (state.setId === 'pick3' && pick3Count() < 3) {
+el.innerHTML = '選べる3点セットは <span class="sumhint">あと' + (3 - pick3Count()) + 'つ</span> 選んでください';
+} else if (parts.length) {
+el.innerHTML = '<span class="sumok">選択中：</span>' + parts.join(' ＋ ');
+} else {
+el.textContent = 'メニューを選ぶと、ここに表示されます';
+}
+$('decide').disabled =!isValid();
+}
+
+function renderAll() { renderSets(); renderIndiv(); renderSummary();}
+
+/* 送信文：ボット（Apps Script）が受け取る形式に合わせる */
+function buildMessage() {
+var lines = ['【メニュー選択】'];
+var set = currentSet();
+if (set) {
+if (set.id === 'pick3') {
+var chosen = PICK3_MENUS.filter(function (m) { return state.pick3[m];});
+lines.push('セット：選べる3点セット（' + chosen.join('／') + '）');
+} else {
+lines.push('セット：' + set.name);
+}
+}
+INDIV_MENUS.forEach(function (m) {
+var q = state.indiv[m] || 0;
+if (q > 0) lines.push('・' + m + (q > 1? ' ×' + q: ''));
+});
+var other = state.other.replace(/\s*\n\s*/g, ' ').trim();
+if (other) lines.push('その他：' + other);
+return lines.join('\n');
+}
+
+/* LIFF */
+var liffReady = false;
+function initLiff() {
+var id = LIFF_ID;
+try {
+var q = new URLSearchParams(location.search).get('liffId');
+if (q) id = q;
+} catch (e) {}
+if (!id || typeof liff === 'undefined') return;
+liff.init({ liffId: id}).then(function () {
+liffReady = true;
+}).catch(function () { liffReady = false;});
+}
+
+function showResult(text, sent) {
+$('formArea').classList.add('hide');
+$('barArea').classList.add('hide');
+$('resultText').textContent = text;
+$('sentNote').textContent = sent
+? '送信しました。LINEのトークに戻ります'
+: 'LINEアプリ内で開くと、この内容がそのままトークに送信されます';
+$('copyBtn').style.display = sent? 'none': '';
+$('resultArea').classList.add('result-show');
+window.scrollTo(0, 0);
+}
+
+$('setList').addEventListener('click', function (ev) {
+var label = ev.target.closest('[data-set]');
+if (!label) return;
+ev.preventDefault();
+var id = label.getAttribute('data-set');
+if (state.setId === id) {
+state.setId = null;
+state.pick3 = {};
+} else {
+state.setId = id;
+if (id!== 'pick3') state.pick3 = {};
+}
+renderAll();
+});
+
+$('pick3List').addEventListener('click', function (ev) {
+var label = ev.target.closest('[data-pick3]');
+if (!label) return;
+ev.preventDefault();
+var m = label.getAttribute('data-pick3');
+if (state.pick3[m]) {
+delete state.pick3[m];
+} else {
+if (pick3Count() >= 3) return;
+state.pick3[m] = true;
+}
+renderPick3(); renderSummary();
+});
+
+$('indivList').addEventListener('click', function (ev) {
+var btn = ev.target.closest('[data-step]');
+if (btn) {
+ev.preventDefault(); ev.stopPropagation();
+var m = btn.getAttribute('data-menu');
+var q = (state.indiv[m] || 0) + parseInt(btn.getAttribute('data-step'), 10);
+if (q <= 0) delete state.indiv[m];
+else state.indiv[m] = Math.min(q, 9);
+renderIndiv(); renderSummary();
+return;
+}
+var label = ev.target.closest('[data-indiv]');
+if (!label) return;
+ev.preventDefault();
+var name = label.getAttribute('data-indiv');
+if (state.indiv[name]) delete state.indiv[name];
+else state.indiv[name] = 1;
+renderIndiv(); renderSummary();
+});
+
+$('otherText').addEventListener('input', function (ev) {
+state.other = ev.target.value;
+renderSummary();
+});
+
+$('decide').addEventListener('click', function () {
+if (!isValid()) return;
+var text = buildMessage();
+if (liffReady && typeof liff!== 'undefined' && liff.isInClient()) {
+liff.sendMessages([{ type: 'text', text: text}]).then(function () {
+showResult(text, true);
+setTimeout(function () { liff.closeWindow();}, 600);
+}).catch(function () {
+showResult(text, false);
+});
+} else {
+showResult(text, false);
+}
+});
+
+$('backBtn').addEventListener('click', function () {
+$('resultArea').classList.remove('result-show');
+$('formArea').classList.remove('hide');
+$('barArea').classList.remove('hide');
+});
+
+$('copyBtn').addEventListener('click', function () {
+var text = $('resultText').textContent;
+var done = function () {
+$('copyBtn').textContent = 'コピーしました ✓';
+setTimeout(function () { $('copyBtn').textContent = '内容をコピー';}, 2000);
+};
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done();});
+} else { fallbackCopy(text); done();}
+});
+function fallbackCopy(text) {
+var ta = document.createElement('textarea');
+ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+document.body.appendChild(ta); ta.select();
+try { document.execCommand('copy');} catch (e) {}
+document.body.removeChild(ta);
+}
+
+renderAll();
+initLiff();
+</script>
+</body>
+</html>
